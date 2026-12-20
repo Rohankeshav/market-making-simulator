@@ -29,4 +29,6 @@ Integer division truncates toward zero. `fee_units` is in the same units as
 `usdt = fee_units / (10^price_decimals * quantity_scale)`.
 
 Rates can change. If Binance updates the table, re-read the source and update `fees.hpp`.
-M6 sensitivity runs should say which rate they used.
+
+M6 sensitivity runs used 0 ppm, 200 ppm, and 400 ppm. The default reported result is 200 ppm.
+See [WALKTHROUGH_M6.md](WALKTHROUGH_M6.md).

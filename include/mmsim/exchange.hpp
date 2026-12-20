@@ -37,6 +37,11 @@ class SimulatedExchange {
     void cancel_bid();
     void cancel_ask();
 
+    // Maker fee rate in parts per million of notional. Default is the cited
+    // VIP 0 rate, 200 ppm. Sensitivity runs may set another non-negative rate.
+    void set_maker_fee_ppm(std::int64_t fee_ppm) noexcept;
+    [[nodiscard]] std::int64_t maker_fee_ppm() const noexcept { return maker_fee_ppm_; }
+
     [[nodiscard]] const PublicBook& public_book() const noexcept { return book_; }
     [[nodiscard]] const RestingQuote& bid_quote() const noexcept { return bid_; }
     [[nodiscard]] const RestingQuote& ask_quote() const noexcept { return ask_; }
@@ -53,6 +58,7 @@ class SimulatedExchange {
     std::uint64_t next_our_id_{1'000'000'000ULL};
     std::size_t events_applied_{0};
     std::vector<Fill> fills_;
+    std::int64_t maker_fee_ppm_{200};
 
     PlaceResult place(RestingQuote& slot, char side, std::int64_t price_ticks,
                       std::int64_t quantity_lots);

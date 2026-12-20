@@ -5,7 +5,8 @@ maker fees. It is the baseline that M5 compares against.
 
 ## Strategy
 
-After every snapshot, cancel both quotes and place:
+After every snapshot, cancel both quotes and then place. M6 made that order explicit: the new
+bid is not submitted while the previous ask is still resting.
 
 - `bid = mid - spread/2`
 - `ask = mid + spread - spread/2`

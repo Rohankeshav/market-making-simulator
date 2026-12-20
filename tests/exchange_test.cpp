@@ -35,6 +35,23 @@ TEST(ExchangeTest, QuoteInsideSpreadIsAlone) {
     EXPECT_EQ(ex.bid_quote().qty_ahead, 0);
 }
 
+TEST(ExchangeTest, BidThroughOurAskCancelsTheAsk) {
+    mmsim::SimulatedExchange ex;
+    ex.apply(make_snap());
+    ASSERT_TRUE(ex.place_ask(10010, 100).accepted);
+    // Public ask is 10010, so a bid at 10010 is rejected as a public cross
+    // before the self-cross guard. Move the public ask up, then bid through
+    // our resting ask.
+    mmsim::SnapshotEvent wider = make_snap();
+    wider.asks[0] = {10030, 1500};
+    ex.apply(wider);
+    const auto placed = ex.place_bid(10010, 100);
+    ASSERT_TRUE(placed.accepted) << placed.reason;
+    EXPECT_FALSE(ex.ask_quote().live);
+    EXPECT_TRUE(ex.bid_quote().live);
+    EXPECT_EQ(ex.fills().size(), 0u);
+}
+
 TEST(ExchangeTest, CrossingQuoteIsRejected) {
     mmsim::SimulatedExchange ex;
     ex.apply(make_snap());
