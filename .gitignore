@@ -1,0 +1,27 @@
+# CMake build trees
+build/
+cmake-build-*/
+
+# Downloaded market data (never commit; pin by size + SHA-256 in the manifest)
+/data/**
+!/data/README.md
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+
+# Editor and tool state
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+*.swp
+.DS_Store
+.env
