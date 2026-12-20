@@ -61,6 +61,10 @@ if(MM_BUILD_TOOLS)
     add_executable(mmsim_run_baseline tools/run_baseline_main.cpp)
     target_link_libraries(mmsim_run_baseline PRIVATE mmsim::core)
     mm_set_warnings(mmsim_run_baseline)
+
+    add_executable(mmsim_compare tools/compare_main.cpp)
+    target_link_libraries(mmsim_compare PRIVATE mmsim::core)
+    mm_set_warnings(mmsim_compare)
 endif()
 
 if(MM_BUILD_TESTS)
