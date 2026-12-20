@@ -32,7 +32,8 @@ add_library(mmsim_core
     src/mmr.cpp
     src/convert.cpp
     src/book_view.cpp
-    src/exchange.cpp)
+    src/exchange.cpp
+    src/fill.cpp)
 add_library(mmsim::core ALIAS mmsim_core)
 target_include_directories(mmsim_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")

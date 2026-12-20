@@ -6,6 +6,7 @@
 #include <vector>
 
 #include "mmsim/book_view.hpp"
+#include "mmsim/fill.hpp"
 #include "mmsim/mmr.hpp"
 #include "mmsim/queue.hpp"
 #include "orderbook/matching.hpp"
@@ -24,8 +25,9 @@ struct PlaceResult {
 // single synthetic order per price cannot grow without losing time priority
 // (P4 modify-up requeues), which would put public size behind us.
 //
-// Trades update the public book and advance queue position. They do not fill
-// our quotes in M2; that is the M3 fill model.
+// Trades update the public book, advance queue position, and may fill our
+// quotes under the M3 fill model (at or through our price, partial fills,
+// maker fees).
 class SimulatedExchange {
   public:
     void apply(const Event& event);
@@ -41,6 +43,7 @@ class SimulatedExchange {
     [[nodiscard]] const orderbook::MatchingEngine& our_engine() const noexcept { return engine_; }
 
     [[nodiscard]] std::size_t events_applied() const noexcept { return events_applied_; }
+    [[nodiscard]] const std::vector<Fill>& fills() const noexcept { return fills_; }
 
   private:
     PublicBook book_;
@@ -49,12 +52,14 @@ class SimulatedExchange {
     RestingQuote ask_;
     std::uint64_t next_our_id_{1'000'000'000ULL};
     std::size_t events_applied_{0};
+    std::vector<Fill> fills_;
 
     PlaceResult place(RestingQuote& slot, char side, std::int64_t price_ticks,
                       std::int64_t quantity_lots);
     void cancel(RestingQuote& slot);
     void on_snapshot(const SnapshotEvent& snap);
     void on_trade(const TradeEvent& trade);
+    void sync_engine(const RestingQuote& before, const RestingQuote& after);
 };
 
 struct ReplayStats {

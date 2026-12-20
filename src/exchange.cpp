@@ -2,6 +2,8 @@
 
 #include <variant>
 
+#include "mmsim/fill.hpp"
+
 namespace mmsim {
 
 void SimulatedExchange::apply(const Event& event) {
@@ -87,15 +89,33 @@ void SimulatedExchange::on_snapshot(const SnapshotEvent& snap) {
     }
 }
 
+void SimulatedExchange::sync_engine(const RestingQuote& before, const RestingQuote& after) {
+    if (!before.live) {
+        return;
+    }
+    if (!after.live) {
+        (void)engine_.cancel(orderbook::OrderId{before.order_id});
+        return;
+    }
+    if (after.quantity_lots != before.quantity_lots) {
+        (void)engine_.modify(orderbook::OrderId{before.order_id},
+                             orderbook::Price{after.price_ticks},
+                             orderbook::Quantity{after.quantity_lots});
+    }
+}
+
 void SimulatedExchange::on_trade(const TradeEvent& trade) {
     book_.apply_trade(trade);
-    // A sell aggressor trades against bids; a buy aggressor trades against asks.
-    if (trade.side == 'S' && bid_.live && bid_.price_ticks == trade.price_ticks) {
-        (void)bid_.advance_on_trade(trade.quantity_lots);
-    }
-    if (trade.side == 'B' && ask_.live && ask_.price_ticks == trade.price_ticks) {
-        (void)ask_.advance_on_trade(trade.quantity_lots);
-    }
+
+    const RestingQuote bid_before = bid_;
+    auto bid_fills = apply_trade_to_quote(bid_, trade);
+    sync_engine(bid_before, bid_);
+    fills_.insert(fills_.end(), bid_fills.begin(), bid_fills.end());
+
+    const RestingQuote ask_before = ask_;
+    auto ask_fills = apply_trade_to_quote(ask_, trade);
+    sync_engine(ask_before, ask_);
+    fills_.insert(fills_.end(), ask_fills.begin(), ask_fills.end());
 }
 
 ReplayStats replay_market(SimulatedExchange& exchange, const std::vector<Event>& events) {
