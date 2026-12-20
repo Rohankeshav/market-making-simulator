@@ -21,7 +21,8 @@ add_executable(mmsim_tests
     account_test.cpp
     baseline_test.cpp
     inventory_test.cpp
-    eval_test.cpp)
+    eval_test.cpp
+    property_account_test.cpp)
 target_compile_definitions(mmsim_tests PRIVATE
     MM_FIXTURE_DIR="${CMAKE_SOURCE_DIR}/tests/fixtures")
 target_link_libraries(mmsim_tests PRIVATE mmsim::core GTest::gtest_main)
