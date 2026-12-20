@@ -76,7 +76,8 @@ messages:
 - Each trade becomes a market order on the aggressor side.
 
 That bridge exists so M1 can prove the pinned engine is linked and accepts converted bytes.
-It is **not** a fill model. Queue position, partial fills of real resting orders, and fees
-belong to later milestones. Feeding those synthetic `K` messages into the rebuilt book will
-not reproduce exchange trade prices; treat M1 engine trades from this path as a wiring check
-only.
+It is **not** a fill model. M2 rebuilds a `PublicBook` from snapshots and keeps our quotes on
+the engine separately; see [WALKTHROUGH_M2.md](WALKTHROUGH_M2.md). Queue position, partial
+fills of real resting orders, and fees belong to later milestones. Feeding those synthetic
+`K` messages into the rebuilt book will not reproduce exchange trade prices; treat M1 engine
+trades from this path as a wiring check only.

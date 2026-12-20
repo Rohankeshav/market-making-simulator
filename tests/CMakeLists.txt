@@ -13,7 +13,10 @@ include(GoogleTest)
 add_executable(mmsim_tests
     mmr_test.cpp
     convert_test.cpp
-    engine_wire_test.cpp)
+    engine_wire_test.cpp
+    book_view_test.cpp
+    queue_test.cpp
+    exchange_test.cpp)
 target_compile_definitions(mmsim_tests PRIVATE
     MM_FIXTURE_DIR="${CMAKE_SOURCE_DIR}/tests/fixtures")
 target_link_libraries(mmsim_tests PRIVATE mmsim::core GTest::gtest_main)
