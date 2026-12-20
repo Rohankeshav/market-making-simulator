@@ -1,0 +1,33 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  debug-sanitizers:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake --preset debug
+      - name: Build
+        run: cmake --build --preset debug -j
+      - name: Test
+        run: ctest --preset debug
+      - name: Python tests
+        run: |
+          python3 -m pip install --user pytest
+          PYTHONPATH=python python3 -m pytest -q tests/test_manifest.py tests/test_download.py tests/test_convert.py
+
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        run: cmake --preset release
+      - name: Build
+        run: cmake --build --preset release -j
+      - name: Test
+        run: ctest --preset release
