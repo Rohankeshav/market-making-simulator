@@ -17,7 +17,9 @@ add_executable(mmsim_tests
     book_view_test.cpp
     queue_test.cpp
     exchange_test.cpp
-    fill_test.cpp)
+    fill_test.cpp
+    account_test.cpp
+    baseline_test.cpp)
 target_compile_definitions(mmsim_tests PRIVATE
     MM_FIXTURE_DIR="${CMAKE_SOURCE_DIR}/tests/fixtures")
 target_link_libraries(mmsim_tests PRIVATE mmsim::core GTest::gtest_main)

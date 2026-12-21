@@ -33,7 +33,10 @@ add_library(mmsim_core
     src/convert.cpp
     src/book_view.cpp
     src/exchange.cpp
-    src/fill.cpp)
+    src/fill.cpp
+    src/account.cpp
+    src/strategy.cpp
+    src/sim.cpp)
 add_library(mmsim::core ALIAS mmsim_core)
 target_include_directories(mmsim_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -54,6 +57,10 @@ if(MM_BUILD_TOOLS)
     add_executable(mmsim_replay_market tools/replay_market_main.cpp)
     target_link_libraries(mmsim_replay_market PRIVATE mmsim::core)
     mm_set_warnings(mmsim_replay_market)
+
+    add_executable(mmsim_run_baseline tools/run_baseline_main.cpp)
+    target_link_libraries(mmsim_run_baseline PRIVATE mmsim::core)
+    mm_set_warnings(mmsim_run_baseline)
 endif()
 
 if(MM_BUILD_TESTS)
