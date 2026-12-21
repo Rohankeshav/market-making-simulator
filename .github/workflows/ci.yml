@@ -19,7 +19,7 @@ jobs:
       - name: Python tests
         run: |
           python3 -m pip install --user pytest
-          PYTHONPATH=python python3 -m pytest -q tests/test_manifest.py tests/test_download.py tests/test_convert.py
+          PYTHONPATH=python python3 -m pytest -q tests/test_manifest.py tests/test_download.py tests/test_convert.py tests/test_analyze.py
 
   release:
     runs-on: ubuntu-24.04

@@ -4,9 +4,9 @@ A C++20 market-making simulator that will quote a bid and an ask on top of
 [Rohan's order-book matching engine](https://github.com/Rohankeshav/order-book), replaying
 recorded Binance USD-M ETHUSDT data from Tardis.dev.
 
-**Status: M6 of 7.** Held-out evaluation of the baseline and inventory strategies, plus
-quoting-loop latency. Both strategies lose money after the cited maker fee on the held-out
-days. Numbers and hardware are in [docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
+**Status: M7 of 7.** Property tests, sanitizer CI, plots of the measured evaluation, and
+interview notes. Both strategies lose money after the cited maker fee on the held-out days.
+Numbers and hardware are in [docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
 
 ## M1 decision: new repo, pinned P4 dependency
 
@@ -45,8 +45,8 @@ cmake --preset release
 cmake --build --preset release -j
 ctest --preset release
 
-# Python unit tests (fixtures only; does not download the ~0.8 GB dataset)
-PYTHONPATH=python python3 -m pytest -q tests/test_manifest.py tests/test_download.py tests/test_convert.py
+# Python unit tests (fixtures and committed M6 output; does not download the ~0.8 GB dataset)
+PYTHONPATH=python python3 -m pytest -q tests/test_manifest.py tests/test_download.py tests/test_convert.py tests/test_analyze.py
 ```
 
 ### Download one pinned day and convert
@@ -91,6 +91,12 @@ kill switch off, lost more. Tuning-day totals, sensitivity runs, and latency are
 walkthrough. The quoting loop on 2024-03-01 took 87421134 ns and 86803454 ns for 1424443
 snapshots on an Intel Xeon, 4 CPUs, KVM, g++ 13.3.0, Release `-O3`.
 
+![Default mark-to-market by day](docs/results/m6_mtm_by_day.svg)
+
+![Inventory mark-to-market by day](docs/results/m6_inventory_mtm_by_day.svg)
+
+![Mean absolute inventory by day](docs/results/m6_inventory_by_day.svg)
+
 ## What is in the repo
 
 | Path | What it is |
@@ -102,7 +108,7 @@ snapshots on an Intel Xeon, 4 CPUs, KVM, g++ 13.3.0, Release `-O3`.
 | `tests/` | GoogleTest + pytest; fixtures under `tests/fixtures/` |
 | `docs/DATA.md` | Data format and limits |
 | `docs/results/` | Measured M6 evaluation output |
-| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M6.md`, `docs/FEES.md` | Design notes and fee source |
+| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M7.md`, `docs/FEES.md`, `docs/INTERVIEW_PREP.md` | Design notes, fee source, interview prep |
 
 ## Roadmap
 
@@ -112,10 +118,11 @@ snapshots on an Intel Xeon, 4 CPUs, KVM, g++ 13.3.0, Release `-O3`.
 - [x] **M4** Baseline symmetric quotes, inventory, cash and mark-to-market PnL
 - [x] **M5** Inventory-aware quoting and risk controls; compare with baseline
 - [x] **M6** Evaluation on held-out days; quoting-loop latency with hardware stated
-- [ ] **M7** Property tests, sanitizers in CI, Python plots, interview prep with measured numbers
+- [x] **M7** Property tests, sanitizers in CI, Python plots, interview prep with measured numbers
 
-Honest measurement: a strategy that loses money after fees is an acceptable result and will be
-reported as measured. No invented or rounded-up numbers.
+Honest measurement: a strategy that loses money after fees is an acceptable result and is
+reported as measured. No invented or rounded-up numbers. See
+[docs/INTERVIEW_PREP.md](docs/INTERVIEW_PREP.md).
 
 ## License
 
