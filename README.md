@@ -4,8 +4,8 @@ A C++20 market-making simulator that will quote a bid and an ask on top of
 [Rohan's order-book matching engine](https://github.com/Rohankeshav/order-book), replaying
 recorded Binance USD-M ETHUSDT data from Tardis.dev.
 
-**Status: M1 of 7.** Repo skeleton, engine pinned by commit, pinned data download, Tardis →
-`.mmr` converter, and tests. No strategy, fills, or PnL yet.
+**Status: M2 of 7.** M1 skeleton plus market replay: public book from snapshots, trade
+updates, and a queue model for our quotes. No fills, strategy, or PnL yet.
 
 ## M1 decision: new repo, pinned P4 dependency
 
@@ -67,6 +67,7 @@ PYTHONPATH=python python3 -m mmsim.convert \
   --trades tests/fixtures/trades.csv \
   -o /tmp/sample.mmr
 ./build/debug/mmsim_replay_mmr /tmp/sample.mmr
+./build/debug/mmsim_replay_market /tmp/sample.mmr
 ```
 
 ## What is in the repo
@@ -74,17 +75,17 @@ PYTHONPATH=python python3 -m mmsim.convert \
 | Path | What it is |
 |---|---|
 | `cmake/FetchOrderBook.cmake` | Pinned fetch of the P4 engine |
-| `include/mmsim/`, `src/` | `.mmr` parser and synthetic book → P4 messages |
-| `tools/` | `mmsim_mmr_to_messages`, `mmsim_replay_mmr` |
+| `include/mmsim/`, `src/` | `.mmr` parser, M1 engine bridge, public book, exchange view |
+| `tools/` | `mmsim_mmr_to_messages`, `mmsim_replay_mmr`, `mmsim_replay_market` |
 | `python/mmsim/` | Manifest, download, Tardis → `.mmr` converter |
 | `tests/` | GoogleTest + pytest; fixtures under `tests/fixtures/` |
 | `docs/DATA.md` | Data format and limits |
-| `docs/WALKTHROUGH_M1.md` | File-by-file design notes |
+| `docs/WALKTHROUGH_M1.md`, `docs/WALKTHROUGH_M2.md` | File-by-file design notes |
 
 ## Roadmap
 
 - [x] **M1** Repo skeleton, P4 engine at a pinned commit, pinned data download, converter, tests
-- [ ] **M2** Market replay and simulated exchange view (queue position for our quotes)
+- [x] **M2** Market replay and simulated exchange view (queue position for our quotes)
 - [ ] **M3** Fill model, partial fills, maker fees/rebates with cited schedule
 - [ ] **M4** Baseline symmetric quotes, inventory, cash and mark-to-market PnL
 - [ ] **M5** Inventory-aware quoting and risk controls; compare with baseline

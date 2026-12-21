@@ -30,7 +30,9 @@ mm_enable_sanitizers()
 
 add_library(mmsim_core
     src/mmr.cpp
-    src/convert.cpp)
+    src/convert.cpp
+    src/book_view.cpp
+    src/exchange.cpp)
 add_library(mmsim::core ALIAS mmsim_core)
 target_include_directories(mmsim_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -47,6 +49,10 @@ if(MM_BUILD_TOOLS)
     add_executable(mmsim_replay_mmr tools/replay_mmr_main.cpp)
     target_link_libraries(mmsim_replay_mmr PRIVATE mmsim::core)
     mm_set_warnings(mmsim_replay_mmr)
+
+    add_executable(mmsim_replay_market tools/replay_market_main.cpp)
+    target_link_libraries(mmsim_replay_market PRIVATE mmsim::core)
+    mm_set_warnings(mmsim_replay_market)
 endif()
 
 if(MM_BUILD_TESTS)
