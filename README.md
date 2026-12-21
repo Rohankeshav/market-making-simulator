@@ -4,8 +4,8 @@ A C++20 market-making simulator that will quote a bid and an ask on top of
 [Rohan's order-book matching engine](https://github.com/Rohankeshav/order-book), replaying
 recorded Binance USD-M ETHUSDT data from Tardis.dev.
 
-**Status: M4 of 7.** Baseline symmetric quoting with inventory, cash, mark-to-market PnL,
-and position limits. Inventory skew and risk controls are M5.
+**Status: M5 of 7.** Inventory-skew quoting, kill switch, and refresh-if-changed quotes,
+compared with the M4 baseline. Evaluation on held-out days is M6.
 
 ## M1 decision: new repo, pinned P4 dependency
 
@@ -69,6 +69,7 @@ PYTHONPATH=python python3 -m mmsim.convert \
 ./build/debug/mmsim_replay_mmr /tmp/sample.mmr
 ./build/debug/mmsim_replay_market /tmp/sample.mmr
 ./build/debug/mmsim_run_baseline /tmp/sample.mmr
+./build/debug/mmsim_compare /tmp/sample.mmr
 ```
 
 ## What is in the repo
@@ -81,7 +82,7 @@ PYTHONPATH=python python3 -m mmsim.convert \
 | `python/mmsim/` | Manifest, download, Tardis → `.mmr` converter |
 | `tests/` | GoogleTest + pytest; fixtures under `tests/fixtures/` |
 | `docs/DATA.md` | Data format and limits |
-| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M4.md`, `docs/FEES.md` | Design notes and fee source |
+| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M5.md`, `docs/FEES.md` | Design notes and fee source |
 
 ## Roadmap
 
@@ -89,7 +90,7 @@ PYTHONPATH=python python3 -m mmsim.convert \
 - [x] **M2** Market replay and simulated exchange view (queue position for our quotes)
 - [x] **M3** Fill model, partial fills, maker fees/rebates with cited schedule
 - [x] **M4** Baseline symmetric quotes, inventory, cash and mark-to-market PnL
-- [ ] **M5** Inventory-aware quoting and risk controls; compare with baseline
+- [x] **M5** Inventory-aware quoting and risk controls; compare with baseline
 - [ ] **M6** Evaluation on held-out days; quoting-loop latency with hardware stated
 - [ ] **M7** Property tests, sanitizers in CI, Python plots, interview prep with measured numbers
 
