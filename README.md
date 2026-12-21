@@ -4,8 +4,8 @@ A C++20 market-making simulator that will quote a bid and an ask on top of
 [Rohan's order-book matching engine](https://github.com/Rohankeshav/order-book), replaying
 recorded Binance USD-M ETHUSDT data from Tardis.dev.
 
-**Status: M2 of 7.** M1 skeleton plus market replay: public book from snapshots, trade
-updates, and a queue model for our quotes. No fills, strategy, or PnL yet.
+**Status: M3 of 7.** Market replay plus a fill model (queue, through-price, partial fills)
+and Binance Regular USDT-M maker fees. No strategy or PnL yet.
 
 ## M1 decision: new repo, pinned P4 dependency
 
@@ -80,13 +80,13 @@ PYTHONPATH=python python3 -m mmsim.convert \
 | `python/mmsim/` | Manifest, download, Tardis → `.mmr` converter |
 | `tests/` | GoogleTest + pytest; fixtures under `tests/fixtures/` |
 | `docs/DATA.md` | Data format and limits |
-| `docs/WALKTHROUGH_M1.md`, `docs/WALKTHROUGH_M2.md` | File-by-file design notes |
+| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M3.md`, `docs/FEES.md` | Design notes and fee source |
 
 ## Roadmap
 
 - [x] **M1** Repo skeleton, P4 engine at a pinned commit, pinned data download, converter, tests
 - [x] **M2** Market replay and simulated exchange view (queue position for our quotes)
-- [ ] **M3** Fill model, partial fills, maker fees/rebates with cited schedule
+- [x] **M3** Fill model, partial fills, maker fees/rebates with cited schedule
 - [ ] **M4** Baseline symmetric quotes, inventory, cash and mark-to-market PnL
 - [ ] **M5** Inventory-aware quoting and risk controls; compare with baseline
 - [ ] **M6** Evaluation on held-out days; quoting-loop latency with hardware stated
