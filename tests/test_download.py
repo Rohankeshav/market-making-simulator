@@ -70,6 +70,43 @@ def test_download_rejects_hash_mismatch_and_leaves_no_file(tmp_path):
     assert list(tmp_path.iterdir()) == []
 
 
+def test_download_retries_http_429_then_succeeds(tmp_path, monkeypatch):
+    body = b"pinned-bytes"
+    calls = {"n": 0}
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                self.send_response(429)
+                self.end_headers()
+                return
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format, *args):  # noqa: A003
+            return
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    monkeypatch.setattr("mmsim.download.time.sleep", lambda _seconds: None)
+    dest = tmp_path / "out.csv.gz"
+    try:
+        download_file(
+            f"http://127.0.0.1:{server.server_port}/file",
+            dest,
+            hashlib.sha256(body).hexdigest(),
+            len(body),
+        )
+    finally:
+        server.shutdown()
+    assert calls["n"] == 2
+    assert dest.read_bytes() == body
+
+
 def test_is_verified_checks_size_then_hash(tmp_path):
     path = tmp_path / "f.bin"
     path.write_bytes(b"abc")

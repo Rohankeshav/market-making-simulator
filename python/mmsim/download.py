@@ -12,6 +12,8 @@ import argparse
 import datetime as dt
 import hashlib
 import sys
+import time
+import urllib.error
 import urllib.request
 from collections.abc import Iterable
 from pathlib import Path
@@ -49,11 +51,29 @@ def download_file(url: str, destination: Path, sha256: str, size_bytes: int) -> 
     partial = destination.with_suffix(destination.suffix + ".part")
     digest = hashlib.sha256()
     size = 0
-    with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as out:
-        while chunk := response.read(CHUNK_BYTES):
-            digest.update(chunk)
-            out.write(chunk)
-            size += len(chunk)
+    last_error: Exception | None = None
+    for attempt in range(6):
+        digest = hashlib.sha256()
+        size = 0
+        try:
+            with urllib.request.urlopen(url, timeout=60) as response, partial.open("wb") as out:
+                while chunk := response.read(CHUNK_BYTES):
+                    digest.update(chunk)
+                    out.write(chunk)
+                    size += len(chunk)
+            last_error = None
+            break
+        except urllib.error.HTTPError as exc:
+            last_error = exc
+            partial.unlink(missing_ok=True)
+            if exc.code != 429 or attempt == 5:
+                raise
+            time.sleep(2 ** (attempt + 2))  # 4s, 8s, 16s, 32s, 64s
+        except Exception:
+            partial.unlink(missing_ok=True)
+            raise
+    if last_error is not None:
+        raise last_error
     if size != size_bytes or digest.hexdigest() != sha256:
         partial.unlink(missing_ok=True)
         raise ChecksumMismatchError(

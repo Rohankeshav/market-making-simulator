@@ -1,7 +1,9 @@
 #include <string>
+#include <vector>
 
 #include <gtest/gtest.h>
 
+#include "mmsim/exchange.hpp"
 #include "mmsim/mmr.hpp"
 #include "mmsim/sim.hpp"
 #include "mmsim/strategy.hpp"
@@ -45,6 +47,30 @@ TEST(BaselineTest, PositionLimitStopsAdding) {
     const mmsim::QuoteIntent intent = mmsim::baseline_quotes(book, account, config);
     EXPECT_FALSE(intent.quote_bid);
     EXPECT_TRUE(intent.quote_ask);
+}
+
+TEST(BaselineTest, MidJumpDoesNotTradeOurBidAgainstOurAsk) {
+    // First snapshot: mid 10010, spread 10, quotes rest at 10005 and 10015.
+    // Second snapshot jumps up so the new bid 10025 is through the old ask.
+    // The old ask must be cancelled before the new bid is placed.
+    std::vector<mmsim::Event> events;
+    mmsim::SnapshotEvent first;
+    first.bids[0] = {10000, 500};
+    first.asks[0] = {10020, 500};
+    mmsim::SnapshotEvent second;
+    second.bids[0] = {10020, 500};
+    second.asks[0] = {10040, 500};
+    events.push_back(first);
+    events.push_back(second);
+
+    mmsim::BaselineConfig config;
+    config.spread_ticks = 10;
+    mmsim::ReplayMetrics metrics;
+    const mmsim::SimResult result = mmsim::run_baseline(events, config, &metrics);
+    EXPECT_EQ(result.fills, 0u);
+    EXPECT_EQ(result.account.inventory_lots(), 0);
+    EXPECT_EQ(result.account.cash_units(), 0);
+    EXPECT_EQ(metrics.quote_updates, 4);
 }
 
 TEST(BaselineTest, SampleReplayProducesFiniteMtm) {

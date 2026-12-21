@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <vector>
 
+#include "mmsim/fees.hpp"
 #include "mmsim/mmr.hpp"
 #include "mmsim/queue.hpp"
 
@@ -27,6 +28,7 @@ struct Fill {
 //
 // Returns fills produced (0 or 1). Updates `quote` remaining size and
 // qty_ahead. Does not touch the matching engine; the caller does.
-[[nodiscard]] std::vector<Fill> apply_trade_to_quote(RestingQuote& quote, const TradeEvent& trade);
+[[nodiscard]] std::vector<Fill> apply_trade_to_quote(RestingQuote& quote, const TradeEvent& trade,
+                                                     std::int64_t maker_fee_ppm = kMakerFeePpm);
 
 }  // namespace mmsim

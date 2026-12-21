@@ -1,0 +1,2 @@
+snapshots=1424443 quote_loop_ns=87421134 ns_per_snapshot=61.3722 snapshots_per_sec=1.6294e+07 checksum=971128840324
+snapshots=1424443 quote_loop_ns=86803454 ns_per_snapshot=60.9385 snapshots_per_sec=1.641e+07 checksum=971128840324

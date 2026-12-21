@@ -4,8 +4,9 @@ A C++20 market-making simulator that will quote a bid and an ask on top of
 [Rohan's order-book matching engine](https://github.com/Rohankeshav/order-book), replaying
 recorded Binance USD-M ETHUSDT data from Tardis.dev.
 
-**Status: M5 of 7.** Inventory-skew quoting, kill switch, and refresh-if-changed quotes,
-compared with the M4 baseline. Evaluation on held-out days is M6.
+**Status: M6 of 7.** Held-out evaluation of the baseline and inventory strategies, plus
+quoting-loop latency. Both strategies lose money after the cited maker fee on the held-out
+days. Numbers and hardware are in [docs/WALKTHROUGH_M6.md](docs/WALKTHROUGH_M6.md).
 
 ## M1 decision: new repo, pinned P4 dependency
 
@@ -70,7 +71,25 @@ PYTHONPATH=python python3 -m mmsim.convert \
 ./build/debug/mmsim_replay_market /tmp/sample.mmr
 ./build/debug/mmsim_run_baseline /tmp/sample.mmr
 ./build/debug/mmsim_compare /tmp/sample.mmr
+./build/debug/mmsim_eval /tmp/sample.mmr
 ```
+
+### Held-out result
+
+Default spread 10 ticks, max inventory 1000 lots, maker fee 200 ppm, kill switch at
+50000000 units (500 USDT). Held-out days are 2024-09-01, 2024-10-01, 2024-11-01, and
+2024-12-01. USDT = tick-lot units / 100000.
+
+| Strategy | Held-out MTM USDT | Fees USDT | Fills | Kill-switch days |
+|---|---:|---:|---:|---:|
+| Baseline | -23804.15707 | 16176.81894 | 325506 | 0 |
+| Inventory, kill switch on | -1864.02726 | 1275.36487 | 25736 | 4 |
+| Inventory, kill switch off | -127064.42020 | 85960.59217 | 1710788 | 0 |
+
+The kill switch fired on every held-out inventory day. Full-day inventory quoting, with the
+kill switch off, lost more. Tuning-day totals, sensitivity runs, and latency are in the M6
+walkthrough. The quoting loop on 2024-03-01 took 87421134 ns and 86803454 ns for 1424443
+snapshots on an Intel Xeon, 4 CPUs, KVM, g++ 13.3.0, Release `-O3`.
 
 ## What is in the repo
 
@@ -78,11 +97,12 @@ PYTHONPATH=python python3 -m mmsim.convert \
 |---|---|
 | `cmake/FetchOrderBook.cmake` | Pinned fetch of the P4 engine |
 | `include/mmsim/`, `src/` | `.mmr` parser, M1 engine bridge, public book, exchange view |
-| `tools/` | converters, replay tools, `mmsim_run_baseline` |
+| `tools/` | converters, replay tools, `mmsim_run_baseline`, `mmsim_eval`, `mmsim_quote_bench` |
 | `python/mmsim/` | Manifest, download, Tardis → `.mmr` converter |
 | `tests/` | GoogleTest + pytest; fixtures under `tests/fixtures/` |
 | `docs/DATA.md` | Data format and limits |
-| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M5.md`, `docs/FEES.md` | Design notes and fee source |
+| `docs/results/` | Measured M6 evaluation output |
+| `docs/WALKTHROUGH_M1.md` … `docs/WALKTHROUGH_M6.md`, `docs/FEES.md` | Design notes and fee source |
 
 ## Roadmap
 
@@ -91,7 +111,7 @@ PYTHONPATH=python python3 -m mmsim.convert \
 - [x] **M3** Fill model, partial fills, maker fees/rebates with cited schedule
 - [x] **M4** Baseline symmetric quotes, inventory, cash and mark-to-market PnL
 - [x] **M5** Inventory-aware quoting and risk controls; compare with baseline
-- [ ] **M6** Evaluation on held-out days; quoting-loop latency with hardware stated
+- [x] **M6** Evaluation on held-out days; quoting-loop latency with hardware stated
 - [ ] **M7** Property tests, sanitizers in CI, Python plots, interview prep with measured numbers
 
 Honest measurement: a strategy that loses money after fees is an acceptable result and will be

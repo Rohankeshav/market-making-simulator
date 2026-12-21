@@ -36,7 +36,8 @@ add_library(mmsim_core
     src/fill.cpp
     src/account.cpp
     src/strategy.cpp
-    src/sim.cpp)
+    src/sim.cpp
+    src/eval.cpp)
 add_library(mmsim::core ALIAS mmsim_core)
 target_include_directories(mmsim_core PUBLIC
     "${CMAKE_CURRENT_SOURCE_DIR}/include")
@@ -65,6 +66,14 @@ if(MM_BUILD_TOOLS)
     add_executable(mmsim_compare tools/compare_main.cpp)
     target_link_libraries(mmsim_compare PRIVATE mmsim::core)
     mm_set_warnings(mmsim_compare)
+
+    add_executable(mmsim_eval tools/eval_main.cpp)
+    target_link_libraries(mmsim_eval PRIVATE mmsim::core)
+    mm_set_warnings(mmsim_eval)
+
+    add_executable(mmsim_quote_bench tools/quote_bench_main.cpp)
+    target_link_libraries(mmsim_quote_bench PRIVATE mmsim::core)
+    mm_set_warnings(mmsim_quote_bench)
 endif()
 
 if(MM_BUILD_TESTS)

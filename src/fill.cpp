@@ -35,7 +35,8 @@ void shrink_or_clear(RestingQuote& quote, std::int64_t filled) {
 
 }  // namespace
 
-std::vector<Fill> apply_trade_to_quote(RestingQuote& quote, const TradeEvent& trade) {
+std::vector<Fill> apply_trade_to_quote(RestingQuote& quote, const TradeEvent& trade,
+                                      std::int64_t maker_fee_ppm) {
     std::vector<Fill> fills;
     if (!trades_against(quote, trade) || trade.quantity_lots <= 0) {
         return fills;
@@ -59,7 +60,7 @@ std::vector<Fill> apply_trade_to_quote(RestingQuote& quote, const TradeEvent& tr
     fill.side = quote.side;
     fill.price_ticks = quote.price_ticks;
     fill.quantity_lots = fill_qty;
-    fill.fee_units = maker_fee_units(fill.price_ticks, fill.quantity_lots);
+    fill.fee_units = maker_fee_units_at_ppm(fill.price_ticks, fill.quantity_lots, maker_fee_ppm);
     fill.ts_exchange = trade.ts_exchange;
     fill.trade_id = trade.trade_id;
     fills.push_back(fill);

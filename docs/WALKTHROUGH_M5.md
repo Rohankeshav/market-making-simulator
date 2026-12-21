@@ -22,10 +22,11 @@ without changing the exchange view.
 
 - Position limit: same as M4 (`max_inventory_lots`).
 - Kill switch: if `mtm <= -max_loss_units`, cancel both quotes and stop. Default
-  `max_loss_units = 50_000_000` tick-lot units. Convert with the MMR scales before quoting a
-  USDT number.
+  `max_loss_units = 50_000_000` tick-lot units, which is 500 USDT at the MMR scales
+  `price_decimals=2` and `quantity_scale=1000`.
 - Refresh: replace a side only when price or remaining size changed. Unchanged quotes keep
-  queue position. The M4 baseline still cancel-replaces every snapshot.
+  queue position. The M4 baseline still cancel-replaces every snapshot. M6 limits that
+  refresh to snapshots and to an event that produced a fill.
 
 ## Compare
 
